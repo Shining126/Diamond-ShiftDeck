@@ -99,7 +99,21 @@ export async function connect(port) {
   return { js, invoke, click };
 }
 
+/**
+ * GitHub runs everything as administrator, and there WebView2 ignores the debugging port set in
+ * the environment. A system policy works, and is acceptable on a machine that is then discarded.
+ */
+function allowDebugging(port) {
+  if (!process.env.GITHUB_ACTIONS) return;
+  execFileSync("reg", [
+    "add", "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments",
+    "/v", "*", "/t", "REG_SZ", "/d", `--remote-debugging-port=${port}`, "/f",
+  ], { stdio: "ignore" });
+}
+
+/** Starts the app and waits for its window. */
 export async function launch(exe, args, dir, port) {
+  allowDebugging(port);
   const child = spawn(exe, args, { env: isolatedEnv(dir, port), stdio: "ignore" });
   await new Promise((resolve, reject) => child.once("spawn", resolve).once("error", reject));
   return { child, ...(await connect(port)) };

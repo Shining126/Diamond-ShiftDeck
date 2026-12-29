@@ -7,7 +7,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { awkwardFolder, check, isolatedEnv, launch, run, stop, until } from "./app.mjs";
 
-const [exe, kind, menuFlag] = process.argv.slice(2);
+const [exePath, kind, menuFlag] = process.argv.slice(2);
+// Absolute, because the app is also started from other folders.
+const exe = path.resolve(exePath);
 const root = path.resolve(import.meta.dirname, "..", "..");
 const { version } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 const portable = kind === "portable";

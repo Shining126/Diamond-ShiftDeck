@@ -32,6 +32,8 @@ jobs:
           cache: pnpm
       - run: rustup update stable --no-self-update
       - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
       # The hashes in the script identify the binaries, so it doubles as the cache key.
       - uses: actions/cache@v6
         with:
@@ -86,6 +88,8 @@ jobs:
           cache: pnpm
       - run: rustup update stable --no-self-update
       - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
       - uses: actions/cache@v6
         with:
           path: bin/*.*

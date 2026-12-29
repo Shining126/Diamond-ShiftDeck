@@ -9,7 +9,8 @@ import http from "node:http";
 import path from "node:path";
 import { awkwardFolder, check, connect, launch, run, stop, until } from "./app.mjs";
 
-const [kind, oldExe, newFile] = process.argv.slice(2);
+const [kind, oldPath, newFile] = process.argv.slice(2);
+const oldExe = path.resolve(oldPath);
 const portable = kind === "portable";
 const asset = portable ? "Diamond-ShiftDeck-Portable.exe" : "Diamond-ShiftDeck-Setup.msi";
 const content = fs.readFileSync(newFile);
