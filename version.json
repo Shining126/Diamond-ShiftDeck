@@ -1,0 +1,18 @@
+{
+  "version": "0.1.0",
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "date": "2026-12-29",
+      "changes": [
+        "Leggi, annota, firma e stampa i PDF. Puoi aggiungere immagini e spostare tutto prima di salvare.",
+        "Riordina, ruota, estrai, aggiungi ed elimina pagine. Il file originale cambia solo quando salvi.",
+        "Converti PDF, immagini e video sul tuo PC.",
+        "Converti i file con il tasto destro da Esplora file.",
+        "Temi chiaro, scuro e altri 16.",
+        "Aggiornamento dall'app, solo quando lo chiedi.",
+        "Versione installabile e versione portabile in un unico file."
+      ]
+    }
+  ]
+}

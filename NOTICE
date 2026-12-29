@@ -1,0 +1,44 @@
+Diamond ShiftDeck
+Copyright (C) 2026 Luis Stefano Pislaru (Shining126)
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, version 3 only (SPDX: GPL-3.0-only).
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the LICENSE file for the full license text.
+
+Source code: https://github.com/Shining126/Diamond-ShiftDeck
+
+
+Third-party software
+====================
+
+THIRD_PARTY_LICENSES.txt lists every library included in the app, with its
+version, license, copyright notices and full license text. It covers PDFium and
+the libraries inside it, the Inter font, the WebView2 loader, the Rust crates
+and the npm packages. The Rust standard library notices are in
+licenses/rust-library.html and licenses/pdfium/rust-library.html.
+
+Libraries under the Mozilla Public License 2.0 are used unmodified. Their source
+code is available at the addresses given in THIRD_PARTY_LICENSES.txt.
+
+
+FFmpeg
+======
+
+Video conversion runs ffmpeg.exe as a separate program. Both the installer and
+the portable app include it, unmodified.
+
+Build:       FFmpeg 9.0 "full_build" by Gyan Doshi
+             https://github.com/GyanD/codexffmpeg/releases/tag/9.0
+Copyright:   (c) 2000-2026 the FFmpeg developers
+License:     GNU General Public License, version 3 or later. Its text is the one
+             in the LICENSE file.
+Source code: https://github.com/FFmpeg/FFmpeg/commit/d32b387f2b
+             The libraries inside this build, with their versions and sources,
+             are listed at https://www.gyan.dev/ffmpeg/builds/
+
+If you cannot obtain the source code from these addresses, open an issue at
+https://github.com/Shining126/Diamond-ShiftDeck/issues.

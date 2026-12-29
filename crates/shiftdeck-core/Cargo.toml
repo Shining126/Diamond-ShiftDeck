@@ -1,0 +1,45 @@
+[package]
+name = "shiftdeck-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Offline-first PDF, image, and video processing core engine for Diamond ShiftDeck"
+
+[lib]
+name = "shiftdeck_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "shiftdeck-cli"
+path = "src/bin/shiftdeck_cli.rs"
+
+[dependencies]
+base64 = "0.22"
+brotli-decompressor = "6"
+clap = { version = "4.5", features = ["derive"] }
+crossbeam-channel = "0.5"
+fast_image_resize = { version = "5.1", features = ["image"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "tiff", "ico", "gif"] }
+kamadak-exif = "0.6"
+lopdf = "0.35"
+num_cpus = "1.16"
+oxipng = { version = "9.1", default-features = false, features = ["parallel", "zopfli"] }
+pdfium-render = "0.8"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+uuid = { version = "1.11", features = ["v4"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_JobObjects",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+] }
+
+[dev-dependencies]
+tempfile = "3.14"

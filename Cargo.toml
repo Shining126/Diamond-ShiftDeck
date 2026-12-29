@@ -1,0 +1,16 @@
+[workspace]
+members = [
+    "crates/shiftdeck-core",
+    "crates/shiftdeck-shell-ext",
+    "src-tauri",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+
+# Same as release, in its own folder (target/portable), so the two builds never mix.
+[profile.portable]
+inherits = "release"

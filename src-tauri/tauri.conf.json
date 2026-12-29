@@ -1,0 +1,62 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Diamond ShiftDeck",
+  "version": "0.1.0",
+  "identifier": "com.diamond.shiftdeck",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Diamond ShiftDeck",
+        "width": 1220,
+        "height": 820,
+        "minWidth": 360,
+        "minHeight": 480,
+        "center": true,
+        "resizable": true,
+        "zoomHotkeysEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'none';"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["msi"],
+    "publisher": "Shining126",
+    "copyright": "Copyright (C) 2026 Luis Stefano Pislaru (Shining126)",
+    "license": "GPL-3.0-only",
+    "homepage": "https://github.com/Shining126/Diamond-ShiftDeck",
+    "shortDescription": "PDF viewer, annotator and file converter",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../bin/pdfium.dll": "bin/pdfium.dll",
+      "../bin/ffmpeg.exe": "bin/ffmpeg.exe",
+      "../LICENSE": "licenses/LICENSE.txt",
+      "../NOTICE": "licenses/NOTICE.txt",
+      "../PRIVACY.md": "licenses/PRIVACY.md",
+      "../THIRD_PARTY_LICENSES.txt": "licenses/THIRD_PARTY_LICENSES.txt",
+      "../licenses/rust-library.html": "licenses/rust-library.html",
+      "../licenses/pdfium/rust-library.html": "licenses/pdfium-rust-library.html"
+    },
+    "windows": {
+      "wix": {
+        "language": "it-IT",
+        "upgradeCode": "9f44d6a7-3148-4764-960c-5e0fb3102f66"
+      }
+    }
+  }
+}

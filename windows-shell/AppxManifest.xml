@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+  xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  IgnorableNamespaces="uap uap10 rescap desktop4 desktop5 com">
+
+  <Identity
+    Name="DiamondShiftDeck.Shell"
+    Publisher="CN=DiamondShiftDeck"
+    Version="0.1.0.0"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Diamond ShiftDeck</DisplayName>
+    <PublisherDisplayName>Diamond ShiftDeck</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <uap10:AllowExternalContent>true</uap10:AllowExternalContent>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="it-IT" />
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+    <Application
+      Id="DiamondShiftDeckApp"
+      Executable="diamond-shiftdeck.exe"
+      uap10:TrustLevel="mediumIL"
+      uap10:RuntimeBehavior="win32App">
+      <uap:VisualElements
+        DisplayName="Diamond ShiftDeck"
+        Description="Offline-first PDF viewer, annotator, and local media converter"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+      </uap:VisualElements>
+
+      <Extensions>
+        <!-- Native Windows 11 IExplorerCommand COM Server -->
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:SurrogateServer DisplayName="Diamond ShiftDeck Shell">
+              <com:Class
+                Id="8E51B7F1-4D83-4B7E-9A14-31E9A4E20100"
+                Path="shiftdeck_shell_ext.dll"
+                ThreadingModel="STA" />
+            </com:SurrogateServer>
+          </com:ComServer>
+        </com:Extension>
+
+        <!-- Primary Windows 11 File Explorer Context Menu -->
+        <desktop4:Extension Category="windows.fileExplorerContextMenus">
+          <desktop4:FileExplorerContextMenus>
+            <desktop5:ItemType Type=".pdf">
+              <desktop5:Verb Id="ShiftDeckMenuPdf" Clsid="8E51B7F1-4D83-4B7E-9A14-31E9A4E20100" />
+            </desktop5:ItemType>
+            <desktop5:ItemType Type=".png">
+              <desktop5:Verb Id="ShiftDeckMenuPng" Clsid="8E51B7F1-4D83-4B7E-9A14-31E9A4E20100" />
+            </desktop5:ItemType>
+            <desktop5:ItemType Type=".jpg">
+              <desktop5:Verb Id="ShiftDeckMenuJpg" Clsid="8E51B7F1-4D83-4B7E-9A14-31E9A4E20100" />
+            </desktop5:ItemType>
+            <desktop5:ItemType Type=".jpeg">
+              <desktop5:Verb Id="ShiftDeckMenuJpeg" Clsid="8E51B7F1-4D83-4B7E-9A14-31E9A4E20100" />
+            </desktop5:ItemType>
+            <desktop5:ItemType Type=".webp">
+              <desktop5:Verb Id="ShiftDeckMenuWebp" Clsid="8E51B7F1-4D83-4B7E-9A14-31E9A4E20100" />
+            </desktop5:ItemType>
+            <desktop5:ItemType Type=".bmp">
+              <desktop5:Verb Id="ShiftDeckMenuBmp" Clsid="8E51B7F1-4D83-4B7E-9A14-31E9A4E20100" />
+            </desktop5:ItemType>
+            <desktop5:ItemType Type=".tif">
+              <desktop5:Verb Id="ShiftDeckMenuTif" Clsid="8E51B7F1-4D83-4B7E-9A14-31E9A4E20100" />
+            </desktop5:ItemType>
+            <desktop5:ItemType Type=".tiff">
+              <desktop5:Verb Id="ShiftDeckMenuTiff" Clsid="8E51B7F1-4D83-4B7E-9A14-31E9A4E20100" />
+            </desktop5:ItemType>
+            <desktop5:ItemType Type=".mov">
+              <desktop5:Verb Id="ShiftDeckMenuMov" Clsid="8E51B7F1-4D83-4B7E-9A14-31E9A4E20100" />
+            </desktop5:ItemType>
+            <desktop5:ItemType Type=".mp4">
+              <desktop5:Verb Id="ShiftDeckMenuMp4" Clsid="8E51B7F1-4D83-4B7E-9A14-31E9A4E20100" />
+            </desktop5:ItemType>
+            <desktop5:ItemType Type=".mkv">
+              <desktop5:Verb Id="ShiftDeckMenuMkv" Clsid="8E51B7F1-4D83-4B7E-9A14-31E9A4E20100" />
+            </desktop5:ItemType>
+            <desktop5:ItemType Type=".webm">
+              <desktop5:Verb Id="ShiftDeckMenuWebm" Clsid="8E51B7F1-4D83-4B7E-9A14-31E9A4E20100" />
+            </desktop5:ItemType>
+          </desktop4:FileExplorerContextMenus>
+        </desktop4:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+    <rescap:Capability Name="unvirtualizedResources" />
+  </Capabilities>
+</Package>

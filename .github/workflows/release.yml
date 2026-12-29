@@ -1,0 +1,149 @@
+# Every push to main builds and tests the app on a clean Windows machine.
+# Pushing a tag such as v0.1.0 does the same and then publishes the release.
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: rustup update stable --no-self-update
+      - uses: Swatinem/rust-cache@v2
+      # The hashes in the script identify the binaries, so it doubles as the cache key.
+      - uses: actions/cache@v6
+        with:
+          path: bin/*.*
+          key: bin-${{ hashFiles('scripts/fetch-binaries.mjs') }}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm fetch:binaries
+
+      - name: Build the interface
+        run: pnpm build
+      - name: Rust tests
+        run: cargo test --workspace --locked
+      - name: Build the portable app
+        run: node scripts/build-portable.mjs
+      - name: Build the installer
+        run: pnpm build:msi
+
+      - name: Collect the release files
+        run: |
+          New-Item -ItemType Directory out | Out-Null
+          Copy-Item target/portable/diamond-shiftdeck.exe out/Diamond-ShiftDeck-Portable.exe
+          Copy-Item target/release/bundle/msi/*.msi out/Diamond-ShiftDeck-Setup.msi
+          Copy-Item version.json out/
+
+      # The tests below use the very files that will be published.
+      - name: Test the portable app
+        run: node tests/e2e/smoke.mjs out/Diamond-ShiftDeck-Portable.exe portable --menu
+      - name: Install the app
+        run: ./tests/e2e/install.ps1 out/Diamond-ShiftDeck-Setup.msi
+      - name: Test the installed app
+        run: node tests/e2e/smoke.mjs "$env:ProgramFiles\Diamond ShiftDeck\diamond-shiftdeck.exe" installed --menu
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: out/
+          if-no-files-found: error
+
+  update:
+    name: Test updates
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      # These builds look for updates on the test server instead of GitHub.
+      SHIFTDECK_RELEASES_URL: http://127.0.0.1:8765
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: rustup update stable --no-self-update
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/cache@v6
+        with:
+          path: bin/*.*
+          key: bin-${{ hashFiles('scripts/fetch-binaries.mjs') }}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm fetch:binaries
+
+      - name: Build the current version
+        run: |
+          New-Item -ItemType Directory old, new | Out-Null
+          pnpm build:portable
+          Copy-Item target/portable/diamond-shiftdeck.exe old/app.exe
+          pnpm build:msi
+          Move-Item target/release/bundle/msi/*.msi old/setup.msi
+      - name: Build a newer version
+        run: |
+          $env:TAURI_CONFIG = '{"version":"9.9.9"}'
+          node scripts/build-portable.mjs
+          Copy-Item target/portable/diamond-shiftdeck.exe new/app.exe
+          Remove-Item Env:TAURI_CONFIG
+          '{"version":"9.9.9"}' | Set-Content new/version.conf.json
+          pnpm tauri build --bundles msi --config new/version.conf.json
+          Move-Item target/release/bundle/msi/*.msi new/setup.msi
+
+      - name: Update the portable app
+        run: node tests/e2e/update.mjs portable old/app.exe new/app.exe
+      - name: Update the installed app
+        run: |
+          ./tests/e2e/install.ps1 old/setup.msi
+          node tests/e2e/update.mjs installed "$env:ProgramFiles\Diamond ShiftDeck\diamond-shiftdeck.exe" new/setup.msi
+
+  publish:
+    name: Publish the release
+    if: github.ref_type == 'tag'
+    needs: [build, update]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: out
+      - name: Check that the tag matches the app version
+        run: test "v$(jq -r .version out/version.json)" = "$GITHUB_REF_NAME"
+      - name: Write the checksums
+        run: cd out && sha256sum Diamond-ShiftDeck-* > SHA256SUMS.txt && cat SHA256SUMS.txt
+      # The release becomes visible only after every file is uploaded, so the app never
+      # announces an update that cannot be downloaded yet.
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" out/*
+          --verify-tag
+          --title "Diamond ShiftDeck ${GITHUB_REF_NAME#v}"
+          --notes-file .github/RELEASE_NOTES.md

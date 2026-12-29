@@ -1,0 +1,31 @@
+[package]
+name = "diamond-shiftdeck"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Diamond ShiftDeck offline-first Windows PDF viewer, annotator, and media converter"
+
+[[bin]]
+name = "diamond-shiftdeck"
+path = "src/main.rs"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+# Single-file build: see scripts/build-portable.mjs
+portable = ["custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2.1", features = [] }
+
+[dependencies]
+base64 = "0.22"
+semver = "1.0.28"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.11"
+shiftdeck-core = { path = "../crates/shiftdeck-core" }
+tauri = { version = "2.3", features = [] }
+tauri-plugin-dialog = "2.2"
+ureq = { version = "3", default-features = false, features = ["native-tls"] }
+uuid = { version = "1.11", features = ["v4"] }
+winreg = "0.56"

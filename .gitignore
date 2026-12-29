@@ -1,0 +1,22 @@
+# Build outputs
+/target/
+/dist/
+/node_modules/
+/src-tauri/target/
+/src-tauri/gen/
+
+# Native bundled binaries (download/copy locally into bin/; keep repo lightweight)
+/bin/*.exe
+/bin/*.dll
+/bin/*.tgz
+/bin/*.zip
+
+# Temporary and OS files
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local test artifacts
+/tests/output/
