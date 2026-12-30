@@ -71,10 +71,13 @@ await run(async () => {
   } else {
     const installed = () => powershell(`(Get-Item '${app}').VersionInfo.ProductVersion`);
     await until("the installer replaces the app", () => installed().startsWith("9.9.9"), 180);
-    const entries = powershell(
-      "(Get-ItemProperty HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\* | Where-Object DisplayName -eq 'Diamond ShiftDeck').DisplayVersion"
-    );
-    check("one version is installed", entries === "9.9.9", entries);
+    // Windows registers the new version, and removes the old one, after copying the files.
+    const entries = () =>
+      powershell(
+        "(Get-ItemProperty HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\* | Where-Object DisplayName -eq 'Diamond ShiftDeck').DisplayVersion"
+      );
+    await until("only the new version is installed", () => entries() === "9.9.9", 120);
+    check("only the new version is installed", true);
     await until("the new version opens", () => powershell("(Get-Process diamond-shiftdeck -ErrorAction Ignore).Id"), 60);
     check("the new version opens", true);
   }
