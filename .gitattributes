@@ -1,2 +1,5 @@
 # Same line endings for everyone, whatever the Git settings.
 * text=auto eol=lf
+
+# Third-party licence texts are not our code: keep them out of the language statistics.
+licenses/** linguist-vendored
