@@ -5,8 +5,8 @@
 <h1 align="center">Diamond ShiftDeck</h1>
 
 <p align="center">
-  Read, annotate, sign and convert PDFs, images and videos on Windows.<br>
-  Everything happens on your PC: no account, no uploads, no tracking.
+  Read, annotate and sign PDFs. Convert PDFs, images and videos.<br>
+  A Windows app that works on your PC: no account, no uploads, no tracking.
 </p>
 
 ---
@@ -57,7 +57,7 @@ You can convert many files at once and choose quality, resolution and pages.
 
 Turn it on in **Impostazioni → Menu di Esplora file** (Settings). Right-click a file to open or convert it. On Windows 11 the entries are under **Show more options**.
 
-The menu remembers where the app is. If you move the app, open it once and the menu is corrected.
+If you move the app, open it once to update the menu.
 
 ### Keyboard shortcuts
 
@@ -77,7 +77,7 @@ The app looks for a new version only when you press **Impostazioni → Controlla
 - **Installed app:** runs the new `.msi`, which upgrades the installation. Windows asks for administrator permission.
 - **Portable app:** the new `.exe` takes the place of the old one, in the same folder and with the same name, then deletes the old one.
 
-Unsaved changes are never lost silently: the app asks first.
+If you have unsaved changes, the app asks before it installs the update.
 
 ## 4. Privacy
 
@@ -134,12 +134,10 @@ tests/e2e/               Tests that drive the finished app
 .github/workflows/       Build, tests and publication
 ```
 
-A few choices worth knowing:
-
-- **Safe writes:** files are written next to the original and then swapped, so a crash never leaves half a file.
-- **One PDF thread:** PDFium cannot run in parallel, so a dedicated thread owns it and keeps the open document ready.
-- **Single file:** the portable app carries PDFium and FFmpeg compressed. It unpacks each one the first time it is needed.
-- **No network in the interface:** its security policy blocks every connection. Only `src-tauri/src/updates.rs` can reach GitHub.
+- Files are written next to the original and then swapped, so a crash while writing does not damage the original.
+- PDFium cannot run in parallel, so a dedicated thread owns it and keeps the open document ready.
+- The portable app contains PDFium and FFmpeg in compressed form and unpacks each one the first time it is needed.
+- The security policy of the interface blocks every network connection. Only `src-tauri/src/updates.rs` can reach GitHub.
 
 ## 8. Publish a new version
 
@@ -153,7 +151,7 @@ A few choices worth knowing:
    git push origin v0.2.0
    ```
 
-GitHub Actions builds both files, tests them on a clean machine, including the update of both, and publishes the release. From that moment the app announces it.
+GitHub Actions builds both files, tests them on a clean machine, including the update of both, and publishes the release. From then on, the update check finds it.
 
 ## 9. License
 
