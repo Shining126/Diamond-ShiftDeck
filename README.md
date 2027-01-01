@@ -96,64 +96,7 @@ The app keeps this data on your PC:
 2. Remove **Diamond ShiftDeck** from the Windows settings, or delete the portable `.exe`.
 3. Delete the two folders above if you also want to remove your data.
 
----
-
-## 6. Build from source
-
-You need [Rust](https://rustup.rs), the Visual Studio C++ Build Tools, [Node.js](https://nodejs.org) 22 or later and [pnpm](https://pnpm.io).
-
-```powershell
-git clone https://github.com/Shining126/Diamond-ShiftDeck.git
-cd Diamond-ShiftDeck
-pnpm install
-pnpm fetch:binaries
-```
-
-`fetch:binaries` downloads PDFium and FFmpeg into `bin/` and checks their hashes. Then:
-
-| Command | Result |
-| --- | --- |
-| `pnpm tauri dev` | Runs the app and reloads it while you edit |
-| `pnpm build:portable` | `target/portable/diamond-shiftdeck.exe`, the single-file app |
-| `pnpm build:msi` | `target/release/bundle/msi/`, the installer |
-| `cargo test --workspace` | Rust tests |
-| `node tests/e2e/smoke.mjs <exe> portable` | Tests a finished build in a real window |
-
-## 7. How it is made
-
-The interface is written in React and runs in a [Tauri](https://tauri.app) window. All the work on files is done in Rust.
-
-```text
-src/                     Interface (React, TypeScript)
-src-tauri/               Desktop app: window, commands, updates, File Explorer menu
-crates/shiftdeck-core/   File engine: PDF, images, videos, batch conversion; also a command-line tool
-crates/shiftdeck-shell-ext/, windows-shell/
-                         Optional top-level Windows 11 menu, for developers (needs the Windows SDK)
-scripts/                 Binaries download, portable build, license list
-tests/e2e/               Tests that drive the finished app
-.github/workflows/       Build, tests and publication
-```
-
-- Files are written next to the original and then swapped, so a crash while writing does not damage the original.
-- PDFium cannot run in parallel, so a dedicated thread owns it and keeps the open document ready.
-- The portable app contains PDFium and FFmpeg in compressed form and unpacks each one the first time it is needed.
-- The security policy of the interface blocks every network connection. Only `src-tauri/src/updates.rs` can reach GitHub.
-
-## 8. Publish a new version
-
-1. Set the same version in `Cargo.toml`, `src-tauri/tauri.conf.json`, `package.json` and `version.json`. A test fails if they differ.
-2. Add the changes at the top of `changelog` in `version.json` (shown in the app) and in `.github/RELEASE_NOTES.md`.
-3. If the dependencies changed, run `pnpm run licenses`.
-4. Push to `main` and wait for the tests, then push the tag:
-
-   ```powershell
-   git tag v0.2.0
-   git push origin v0.2.0
-   ```
-
-GitHub Actions builds both files, tests them on a clean machine, including the update of both, and publishes the release. From then on, the update check finds it.
-
-## 9. License
+## 6. License
 
 Copyright © 2026 Luis Stefano Pislaru (Shining126).
 
