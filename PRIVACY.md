@@ -20,7 +20,7 @@ Il titolare non riceve questi dati e non può vederli.
 - Il tema scelto e i dati tecnici della finestra: sono in %LOCALAPPDATA%\com.diamond.shiftdeck.
 - Le voci del menu di Esplora file, se le attivi: sono nel registro di Windows e si rimuovono dalle Impostazioni.
 
-Questi dati restano finché non li elimini. Per cancellare tutto, disattiva i menu dalle Impostazioni, chiudi l'app ed elimina le due cartelle indicate sopra.
+Questi dati restano finché non li elimini. Per cancellare tutto, disattiva il menu dalle Impostazioni, chiudi l'app ed elimina le due cartelle indicate sopra.
 
 ## Aggiornamenti
 

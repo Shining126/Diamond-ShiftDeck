@@ -1,7 +1,6 @@
 [workspace]
 members = [
     "crates/shiftdeck-core",
-    "crates/shiftdeck-shell-ext",
     "src-tauri",
 ]
 resolver = "2"

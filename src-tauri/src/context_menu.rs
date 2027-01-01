@@ -1,12 +1,11 @@
 //! Right-click entries in File Explorer.
 //!
-//! The classic entries live in the registry of the current user (`HKCU`), need no administrator
+//! The entries live in the registry of the current user (`HKCU`), need no administrator
 //! rights and store the full path of the app. If the app is moved, [`follow_moved_app`] points
 //! them to the new place the next time it starts.
 
 use std::io;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use serde::Serialize;
 use winreg::enums::HKEY_CURRENT_USER;
@@ -25,11 +24,8 @@ const EXTENSIONS: [&str; 12] = [
 
 #[derive(Debug, Clone, Serialize)]
 pub struct ContextMenuStatus {
-    /// Classic entries, under "Show more options" on Windows 11.
+    /// The entries are under "Show more options" on Windows 11.
     registered: bool,
-    win11_modern_registered: bool,
-    /// The Windows 11 menu needs the scripts of the source repository and the Windows SDK.
-    win11_modern_available: bool,
 }
 
 /// Registry path of an entry, relative to `ASSOCIATIONS`.
@@ -47,7 +43,7 @@ fn write_verb(root: &RegKey, ext: &str, verb: &str, text: &str, exe: &str, args:
     Ok(key)
 }
 
-/// Adds every classic entry, pointing to `exe`.
+/// Adds every entry, pointing to `exe`.
 fn register(root: &RegKey, exe: &Path) -> io::Result<()> {
     unregister(root)?;
     let exe = exe.to_string_lossy();
@@ -61,7 +57,7 @@ fn register(root: &RegKey, exe: &Path) -> io::Result<()> {
     Ok(())
 }
 
-/// Removes every classic entry, current and legacy.
+/// Removes every entry, current and legacy.
 fn unregister(root: &RegKey) -> io::Result<()> {
     for ext in EXTENSIONS {
         for verb in [OPEN_VERB, CONVERT_VERB].into_iter().chain(LEGACY_VERBS) {
@@ -119,40 +115,10 @@ fn app_exe() -> PathBuf {
     current
 }
 
-/// Runs PowerShell without showing a console window.
-fn powershell(args: &[&std::ffi::OsStr]) -> io::Result<bool> {
-    use std::os::windows::process::CommandExt;
-    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-    Command::new("powershell.exe")
-        .args(args)
-        .creation_flags(CREATE_NO_WINDOW)
-        .status()
-        .map(|s| s.success())
-}
-
-/// Asks Windows whether the package of the Windows 11 menu is installed.
-fn is_win11_menu_registered() -> bool {
-    const QUERY: &str = "if (Get-AppxPackage -Name DiamondShiftDeck.Shell -ErrorAction SilentlyContinue) { exit 0 } else { exit 1 }";
-    powershell(&["-NoProfile".as_ref(), "-Command".as_ref(), QUERY.as_ref()]).unwrap_or(false)
-}
-
-/// Finds a script of the source repository. Only `target/<profile>/` builds have them.
-fn repository_script(name: &str) -> Option<PathBuf> {
-    let exe = std::env::current_exe().ok()?;
-    let target = exe.parent()?.parent()?;
-    if target.file_name()? != "target" {
-        return None;
-    }
-    let script = target.parent()?.join("windows-shell").join(name);
-    script.is_file().then_some(script)
-}
-
 /// Reads the current state from Windows.
 fn status() -> ContextMenuStatus {
     ContextMenuStatus {
         registered: associations().is_ok_and(|root| registered_exe(&root).is_some()),
-        win11_modern_registered: is_win11_menu_registered(),
-        win11_modern_available: repository_script("register-win11-modern-menu.ps1").is_some(),
     }
 }
 
@@ -163,46 +129,19 @@ async fn in_background<T: Send + 'static>(
     tauri::async_runtime::spawn_blocking(job).await.map_err(|e| e.to_string())?
 }
 
-/// Tells the settings page which menus are on.
+/// Tells the settings page whether the menu is on.
 #[tauri::command]
 pub async fn cmd_context_menu_status() -> Result<ContextMenuStatus, String> {
     in_background(|| Ok(status())).await
 }
 
-/// Turns the classic entries on or off.
+/// Turns the menu on or off.
 #[tauri::command]
 pub async fn cmd_set_context_menu(enabled: bool) -> Result<ContextMenuStatus, String> {
     in_background(move || {
         associations()
             .and_then(|root| if enabled { register(&root, &app_exe()) } else { unregister(&root) })
             .map_err(|e| e.to_string())?;
-        Ok(status())
-    })
-    .await
-}
-
-/// Turns the Windows 11 menu on or off through the scripts in `windows-shell/`.
-#[tauri::command]
-pub async fn cmd_set_win11_modern_menu(enabled: bool) -> Result<ContextMenuStatus, String> {
-    in_background(move || {
-        let name = if enabled {
-            "register-win11-modern-menu.ps1"
-        } else {
-            "unregister-win11-modern-menu.ps1"
-        };
-        let script = repository_script(name)
-            .ok_or("Il menu di Windows 11 si gestisce solo dalla cartella del codice sorgente")?;
-        let done = powershell(&[
-            "-NoProfile".as_ref(),
-            "-ExecutionPolicy".as_ref(),
-            "Bypass".as_ref(),
-            "-File".as_ref(),
-            script.as_os_str(),
-        ])
-        .map_err(|e| e.to_string())?;
-        if !done {
-            return Err("Registrazione non completata. Controlla la richiesta di conferma di Windows".into());
-        }
         Ok(status())
     })
     .await

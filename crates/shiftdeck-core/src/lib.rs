@@ -2,9 +2,7 @@
 //!
 //! Offline-first core processing engine for **Diamond ShiftDeck**.
 //!
-//! This crate intentionally contains zero UI or network dependencies so it can be embedded
-//! inside both the Tauri v2 desktop binary (`diamond-shiftdeck.exe`) and the standalone
-//! lightweight command-line tool (`shiftdeck-cli.exe`).
+//! It has no interface and no network code: those belong to the desktop app in `src-tauri`.
 //!
 //! ## Modules
 //! - [`fs_safe`]: Atomic sibling-`.tmp` file writes, Windows lock retries, and bundled binary lookup.

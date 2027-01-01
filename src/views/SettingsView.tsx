@@ -19,7 +19,6 @@ import {
   installUpdate,
   openSourcePage,
   setContextMenuEnabled,
-  setWin11ModernMenuEnabled,
   type ContextMenuStatus,
   type LaunchContext,
   type Notify,
@@ -107,13 +106,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     void getContextMenuStatus().then(setMenuStatus).catch(() => {});
   }, []);
 
-  const changeMenu = async (
-    update: (enabled: boolean) => Promise<ContextMenuStatus>,
-    enabled: boolean
-  ) => {
+  const changeMenu = async (enabled: boolean) => {
     setChangingMenu(true);
     try {
-      setMenuStatus(await update(enabled));
+      setMenuStatus(await setContextMenuEnabled(enabled));
       onNotify(enabled ? "Menu attivato" : "Menu disattivato", "positive");
     } catch (err) {
       onNotify(`Operazione non riuscita: ${String(err)}`, "negative");
@@ -121,20 +117,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       setChangingMenu(false);
     }
   };
-
-  const menuButton = (
-    registered: boolean | undefined,
-    update: (enabled: boolean) => Promise<ContextMenuStatus>
-  ) => (
-    <button
-      type="button"
-      className={`btn-pill${registered ? "" : " filled"}`}
-      disabled={changingMenu || !menuStatus}
-      onClick={() => changeMenu(update, !registered)}
-    >
-      {registered ? "Disattiva" : "Attiva"}
-    </button>
-  );
 
   /** Asks GitHub for the latest version. */
   const handleCheckUpdates = async () => {
@@ -213,23 +195,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <h2 className="section-title">Menu di Esplora file</h2>
         <div className="card grouped">
-          {menuStatus?.win11_modern_available && (
-            <SettingRow
-              icon={FolderKey}
-              tone={menuStatus?.win11_modern_registered ? "positive" : undefined}
-              title="Menu di Windows 11"
-              description="Compare subito, senza “Mostra altre opzioni”. Disattivandolo si rimuovono entrambi."
-            >
-              {menuButton(menuStatus?.win11_modern_registered, setWin11ModernMenuEnabled)}
-            </SettingRow>
-          )}
           <SettingRow
             icon={FolderKey}
             tone={menuStatus?.registered ? "positive" : undefined}
             title="Menu del tasto destro"
             description="Converti i file da Esplora file. In Windows 11 è sotto “Mostra altre opzioni”."
           >
-            {menuButton(menuStatus?.registered, setContextMenuEnabled)}
+            <button
+              type="button"
+              className={`btn-pill${menuStatus?.registered ? "" : " filled"}`}
+              disabled={changingMenu || !menuStatus}
+              onClick={() => changeMenu(!menuStatus?.registered)}
+            >
+              {menuStatus?.registered ? "Disattiva" : "Attiva"}
+            </button>
           </SettingRow>
         </div>
 

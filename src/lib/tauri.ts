@@ -146,9 +146,6 @@ export interface LaunchContext {
 
 export interface ContextMenuStatus {
   registered: boolean;
-  win11_modern_registered: boolean;
-  /** Only when the app runs from the source repository. */
-  win11_modern_available: boolean;
 }
 
 export const isTauriRuntime = (): boolean =>
@@ -363,26 +360,19 @@ export async function deleteSignature(id: string): Promise<void> {
   return invoke<void>("cmd_delete_signature", { id });
 }
 
-/** Which File Explorer menus are on. */
+/** Whether the File Explorer menu is on. */
 export async function getContextMenuStatus(): Promise<ContextMenuStatus> {
   if (!isTauriRuntime()) {
-    return { registered: false, win11_modern_registered: false, win11_modern_available: false };
+    return { registered: false };
   }
   return invoke<ContextMenuStatus>("cmd_context_menu_status");
 }
 
-/** Turns the classic right-click menu on or off. */
+/** Turns the right-click menu on or off. */
 export async function setContextMenuEnabled(
   enabled: boolean
 ): Promise<ContextMenuStatus> {
   return invoke<ContextMenuStatus>("cmd_set_context_menu", { enabled });
-}
-
-/** Turns the Windows 11 menu on or off. */
-export async function setWin11ModernMenuEnabled(
-  enabled: boolean
-): Promise<ContextMenuStatus> {
-  return invoke<ContextMenuStatus>("cmd_set_win11_modern_menu", { enabled });
 }
 
 export interface Release {

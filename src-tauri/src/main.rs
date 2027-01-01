@@ -653,7 +653,6 @@ fn main() {
             cmd_delete_signature,
             context_menu::cmd_context_menu_status,
             context_menu::cmd_set_context_menu,
-            context_menu::cmd_set_win11_modern_menu,
             updates::cmd_check_updates,
             updates::cmd_download_update,
             updates::cmd_install_update,
